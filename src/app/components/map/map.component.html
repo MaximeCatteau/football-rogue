@@ -1,0 +1,472 @@
+<div class="game-container">
+  <aside class="sidebar">
+    <div class="team-card">
+      <h2>🏆 Mon Club</h2>
+      <hr />
+      <div class="team-stats-box">
+        <div class="global-stat">
+          <span class="stat-label">🤝 Collectif :</span>
+          <span class="stat-value text-cyan"
+            >{{ squadService.teamStats.chemistry }}%</span
+          >
+        </div>
+        <div class="global-stat">
+          <span class="stat-label">🎯 Attaque :</span>
+          <span class="stat-value text-red">{{
+            squadService.teamStats.attack
+          }}</span>
+        </div>
+        <div class="global-stat">
+          <span class="stat-label">⚙️ Milieu :</span>
+          <span class="stat-value text-yellow">{{
+            squadService.teamStats.midfield
+          }}</span>
+        </div>
+        <div class="global-stat">
+          <span class="stat-label">🛡️ Défense :</span>
+          <span class="stat-value text-blue">{{
+            squadService.teamStats.defense
+          }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="squad-container">
+      <h3>🏃 Onze de Départ</h3>
+      <div class="squad-list">
+        <div *ngFor="let player of squadService.squad" class="player-card">
+          <div class="player-info">
+            <span class="player-pos">[{{ player.position }}]</span>
+            <span class="player-name">{{ player.name }}</span>
+          </div>
+
+          <div class="player-stars">
+            <span
+              *ngFor="let star of player.prestige | stars"
+              [ngClass]="{
+                'star-full': star === '★',
+                'star-half': star === '½',
+                'star-empty': star === '☆',
+              }"
+            >
+              {{ star }}
+            </span>
+          </div>
+
+          <div class="player-tooltip">
+            <div class="tooltip-meta">
+              {{ player.club }} | {{ player.nationality }}
+            </div>
+            <div class="tooltip-stats">
+              <span class="t-att">🎯 ATT {{ player.att }}</span>
+              <span class="t-mid">⚙️ MIL {{ player.mid }}</span>
+              <span class="t-def">🛡️ DEF {{ player.def }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="map-area">
+    <div class="dungeon-progress">
+      🏟️ {{ dungeonService.state.currentLevel }} — Salle
+      {{ dungeonService.state.currentRoomNumber }} /
+      {{ dungeonService.state.totalRooms }}
+    </div>
+
+    <button
+      *ngIf="showDebug"
+      class="debug-win-btn"
+      (click)="debugWinDungeon()"
+    >
+      🏆 Gagner le donjon (test)
+    </button>
+    <div class="map-scroll">
+      <div class="grid-map">
+        <div *ngFor="let row of grid" class="map-row">
+        <div
+          *ngFor="let node of row"
+          class="map-node"
+          [ngClass]="{
+            'player-here': currentPosition === node.id,
+            selectable: isNodeSelectable(node),
+            visited: isNodeVisited(node.id) && currentPosition !== node.id,
+            locked:
+              !isNodeSelectable(node) &&
+              currentPosition !== node.id &&
+              !isNodeVisited(node.id),
+            match: node.type === 'match',
+            train: node.type.startsWith('train_'),
+            boss: node.type === 'boss',
+            transfer: node.type === 'transfer_premium',
+          }"
+          (click)="selectNode(node)"
+        >
+          <div class="node-id">{{ node.id }}</div>
+          <div class="node-label">{{ node.label }}</div>
+
+          <div class="match-tooltip" *ngIf="node.opponent">
+            <div class="tooltip-title">📋 {{ node.opponent.name }}</div>
+            <hr class="tooltip-divider" />
+            <div class="tooltip-stats-grid">
+              <div class="t-stat att">
+                🎯 ATT : <span>{{ node.opponent.att }}</span>
+              </div>
+              <div class="t-stat mid">
+                ⚙️ MIL : <span>{{ node.opponent.mid }}</span>
+              </div>
+              <div class="t-stat def">
+                🛡️ DEF : <span>{{ node.opponent.def }}</span>
+              </div>
+              <div class="t-stat gk">
+                🧤 GB : <span>{{ node.opponent.gk }}</span>
+              </div>
+            </div>
+            <div class="tooltip-footer">
+              🤝 Collectif IA : {{ node.opponent.chemistry }}%
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" *ngIf="activeEvent">
+  <div class="event-modal-box">
+    <div class="modal-header">
+      <h2>{{ activeEvent.label }} ({{ activeEvent.id }})</h2>
+    </div>
+
+    <div class="modal-body" *ngIf="activeEvent.type === 'train_att'">
+      <p>
+        Vos attaquants s'exercent devant le but lors d'une session intense de
+        tirs à la volée et de face-à-face.
+      </p>
+      <div class="reward-preview" *ngIf="!eventResolved">
+        Récompense : <span class="text-red">+1 ATT</span> à chaque joueur de
+        l'effectif.
+      </div>
+      <div class="reward-success" *ngIf="eventResolved">
+        ✅ Séance terminée ! Vos joueurs affichent une précision chirurgicale.
+      </div>
+    </div>
+
+    <div class="modal-body" *ngIf="activeEvent.type === 'train_mid'">
+      <p>
+        Toros et jeu de conservation : vos milieux travaillent la circulation du
+        ballon et la maîtrise du tempo.
+      </p>
+      <div class="reward-preview" *ngIf="!eventResolved">
+        Récompense : <span class="text-yellow">+1 MIL</span> à chaque joueur de
+        l'effectif.
+      </div>
+      <div class="reward-success" *ngIf="eventResolved">
+        ✅ Séance terminée ! Le ballon circule désormais avec aisance.
+      </div>
+    </div>
+
+    <div class="modal-body" *ngIf="activeEvent.type === 'train_def'">
+      <p>
+        Bloc équipe, placements et duels : vos joueurs renforcent leur rigueur
+        défensive.
+      </p>
+      <div class="reward-preview" *ngIf="!eventResolved">
+        Récompense : <span class="text-blue">+1 DEF</span> à chaque joueur de
+        l'effectif.
+      </div>
+      <div class="reward-success" *ngIf="eventResolved">
+        ✅ Séance terminée ! Votre arrière-garde est devenue un mur.
+      </div>
+    </div>
+
+    <div class="modal-body" *ngIf="activeEvent.type === 'train_team'">
+      <p>
+        Mise au vert collective et exercices de passes à une touche pour
+        fluidifier la communication sur le terrain.
+      </p>
+      <div class="reward-preview" *ngIf="!eventResolved">
+        Récompense : <span class="text-cyan">+1% COLLECTIF</span> permanent sur
+        cette run.
+      </div>
+      <div class="reward-success" *ngIf="eventResolved">
+        ✅ Cohésion renforcée ! L'ambiance dans le vestiaire est au beau fixe.
+      </div>
+    </div>
+
+    <div class="modal-body" *ngIf="activeEvent.type === 'transfer_premium'">
+      <!-- Chargement de la recrue -->
+      <p *ngIf="isLoadingTransfer">
+        🔄 Prospection en cours sur le marché des transferts...
+      </p>
+
+      <ng-container *ngIf="!isLoadingTransfer && premiumPlayer">
+        <!-- Étape 1 : présentation de la recrue -->
+        <ng-container *ngIf="!transferReplacementMode">
+          <p>Une recrue d'exception est disponible sur le marché !</p>
+
+          <div class="transfer-card">
+            <div class="transfer-head">
+              <span class="transfer-pos">[{{ premiumPlayer.position }}]</span>
+              <span class="transfer-name">{{ premiumPlayer.name }}</span>
+            </div>
+            <div class="transfer-meta">
+              {{ premiumPlayer.club }} | {{ premiumPlayer.nationality }}
+            </div>
+            <div class="transfer-stars">
+              <span
+                *ngFor="let star of premiumPlayer.prestige | stars"
+                [ngClass]="{
+                  'star-full': star === '★',
+                  'star-half': star === '½',
+                  'star-empty': star === '☆',
+                }"
+                >{{ star }}</span
+              >
+            </div>
+            <div class="transfer-stats">
+              <span class="t-att">🎯 ATT {{ premiumPlayer.att }}</span>
+              <span class="t-mid">⚙️ MIL {{ premiumPlayer.mid }}</span>
+              <span class="t-def">🛡️ DEF {{ premiumPlayer.def }}</span>
+            </div>
+          </div>
+
+          <div class="transfer-actions">
+            <button class="btn-action-execute" (click)="recruitPremium()">
+              💎 Recruter
+            </button>
+            <button class="btn-secondary" (click)="declineTransfer()">
+              Garder mon équipe
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- Étape 2 : choix du joueur à remplacer -->
+        <ng-container *ngIf="transferReplacementMode">
+          <p>
+            Quel joueur ({{ premiumPlayer.position }}) souhaitez-vous remplacer
+            par <strong>{{ premiumPlayer.name }}</strong> ?
+          </p>
+
+          <div class="replace-list">
+            <div
+              class="replace-item"
+              *ngFor="let p of replaceableSquadPlayers()"
+              (click)="confirmReplacement(p)"
+            >
+              <span class="player-pos">[{{ p.position }}]</span>
+              <span class="player-name">{{ p.name }}</span>
+              <span class="replace-stats">
+                🎯 {{ p.att }} ⚙️ {{ p.mid }} 🛡️ {{ p.def }}
+              </span>
+            </div>
+          </div>
+
+          <button class="btn-secondary" (click)="cancelReplacement()">
+            ← Annuler
+          </button>
+        </ng-container>
+      </ng-container>
+
+      <!-- Aucune recrue disponible -->
+      <div *ngIf="!isLoadingTransfer && !premiumPlayer">
+        <p>Aucune recrue disponible pour le moment.</p>
+        <button class="btn-secondary" (click)="declineTransfer()">
+          Reprendre la route
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="modal-body"
+      *ngIf="activeEvent.type === 'match' || activeEvent.type === 'boss'"
+    >
+      <div class="scoreboard-container" *ngIf="matchService.matchOpponent">
+        <div class="score-team">Vous</div>
+        <div class="score-display">
+          {{ matchService.myScore }} - {{ matchService.opponentScore }}
+        </div>
+        <div class="score-team">{{ matchService.matchOpponent.name }}</div>
+        <div class="score-time">{{ matchService.matchTimer }}'</div>
+      </div>
+
+      <div class="match-ticker" *ngIf="matchService.matchLogs.length > 0">
+        <div
+          *ngFor="let log of matchService.matchLogs; let first = first"
+          class="ticker-line"
+          [ngClass]="{ 'latest-log': first }"
+        >
+          {{ log }}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        *ngIf="activeEvent.type === 'train_att' && !eventResolved"
+        class="btn-action-execute"
+        (click)="triggerExerciseFrappes()"
+      >
+        Démarrer l'entraînement
+      </button>
+      <button
+        *ngIf="activeEvent.type === 'train_mid' && !eventResolved"
+        class="btn-action-execute"
+        (click)="triggerExerciceMid()"
+      >
+        Démarrer l'entraînement
+      </button>
+      <button
+        *ngIf="activeEvent.type === 'train_def' && !eventResolved"
+        class="btn-action-execute"
+        (click)="triggerExerciceDef()"
+      >
+        Démarrer l'entraînement
+      </button>
+      <button
+        *ngIf="activeEvent.type === 'train_team' && !eventResolved"
+        class="btn-action-execute"
+        (click)="triggerEntrainementCollectif()"
+      >
+        Lancer la mise au vert
+      </button>
+
+      <button
+        *ngIf="
+          (activeEvent.type === 'match' || activeEvent.type === 'boss') &&
+          matchService.matchTimer === 0
+        "
+        class="btn-action-execute"
+        (click)="launchMatch()"
+      >
+        📟 Donner le coup d'envoi
+      </button>
+
+      <button
+        *ngIf="
+          eventResolved &&
+          !activeEvent.type.startsWith('match') &&
+          activeEvent.type !== 'boss'
+        "
+        class="btn-secondary"
+        (click)="closeEventModal()"
+      >
+        Reprendre la route
+      </button>
+
+      <ng-container
+        *ngIf="
+          matchService.isMatchFinished &&
+          (activeEvent.type === 'match' || activeEvent.type === 'boss')
+        "
+      >
+        <button
+          *ngIf="matchService.myScore >= matchService.opponentScore"
+          class="btn-secondary"
+          (click)="onMatchWon()"
+        >
+          {{
+            activeEvent.type === 'boss'
+              ? '🎁 Récompense d’étage'
+              : 'Continuer la run'
+          }}
+        </button>
+        <button
+          *ngIf="matchService.myScore < matchService.opponentScore"
+          class="btn-danger-reset"
+          (click)="onMatchLost()"
+        >
+          💀 Run terminée : Recommencer
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE DE RÉCOMPENSE D'ÉTAGE : attribution d'un point de stat permanent -->
+<div class="modal-overlay" *ngIf="showProgression">
+  <div class="event-modal-box">
+    <div class="modal-header">
+      <h2>🎁 Étage vaincu !</h2>
+    </div>
+    <div class="modal-body">
+      <p>
+        Récompensez un joueur de votre effectif : ce point de statistique est
+        <strong>permanent</strong> et le suivra dans vos prochaines équipes.
+      </p>
+
+      <div class="progress-list">
+        <div class="progress-row" *ngFor="let player of squadService.squad">
+          <span class="progress-pos">[{{ player.position }}]</span>
+          <span class="progress-name">{{ player.name }}</span>
+          <span
+            class="progress-cap"
+            [class.maxed]="remainingPoints(player) === 0"
+          >
+            {{
+              remainingPoints(player) === 0
+                ? 'MAX'
+                : 'reste ' + remainingPoints(player)
+            }}
+          </span>
+          <span class="progress-buttons">
+            <button
+              class="progress-btn att"
+              [disabled]="remainingPoints(player) === 0"
+              (click)="applyProgression(player, 'att')"
+            >
+              🎯 ATT {{ player.att }} +1
+            </button>
+            <button
+              class="progress-btn mid"
+              [disabled]="remainingPoints(player) === 0"
+              (click)="applyProgression(player, 'mid')"
+            >
+              ⚙️ MIL {{ player.mid }} +1
+            </button>
+            <button
+              class="progress-btn def"
+              [disabled]="remainingPoints(player) === 0"
+              (click)="applyProgression(player, 'def')"
+            >
+              🛡️ DEF {{ player.def }} +1
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Tout l'effectif est au plafond : on peut quand même poursuivre -->
+      <div class="modal-actions" *ngIf="!canAllocateAny">
+        <button class="btn-secondary" (click)="skipProgression()">
+          Tous au maximum — Continuer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÉCRAN DE VICTOIRE : tout le donjon a été nettoyé -->
+<div class="modal-overlay" *ngIf="dungeonCompleted">
+  <div class="event-modal-box">
+    <div class="modal-header">
+      <h2>🏆 Trophée remporté !</h2>
+    </div>
+    <div class="modal-body">
+      <p>
+        Vous avez conquis toutes les salles du
+        <strong>{{ currentChampionship?.name || dungeonService.state.currentLevel }}</strong>
+        et soulevé le trophée. Quel parcours !
+      </p>
+      <p *ngIf="nextChampionship" class="unlock-message">
+        🔓 Nouveau championnat débloqué : <strong>{{ nextChampionship.name }}</strong> !
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-action-execute" (click)="resetRun()">
+        🔄 Rejouer une nouvelle run
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,107 @@
+<div class="dex-container">
+  <header class="dex-header">
+    <button class="dex-back" (click)="goHome()">← Retour</button>
+    <h1>📖 Catalogue des joueurs</h1>
+    <div class="dex-counter">
+      Capturés : {{ capturedCount }} / {{ players.length }}
+    </div>
+  </header>
+
+  <p *ngIf="isLoading" class="dex-loading">🔄 Chargement du catalogue...</p>
+
+  <!-- Filtres rapides -->
+  <div *ngIf="!isLoading" class="dex-filters">
+    <button
+      class="dex-filter"
+      [class.active]="filter === 'all'"
+      (click)="setFilter('all')"
+    >
+      Tous ({{ players.length }})
+    </button>
+    <button
+      class="dex-filter"
+      [class.active]="filter === 'unknown'"
+      (click)="setFilter('unknown')"
+    >
+      Non capturés ({{ countOf('unknown') }})
+    </button>
+    <button
+      class="dex-filter"
+      [class.active]="filter === 'captured'"
+      (click)="setFilter('captured')"
+    >
+      Capturés ({{ countOf('captured') }})
+    </button>
+    <button
+      class="dex-filter"
+      [class.active]="filter === 'encountered'"
+      (click)="setFilter('encountered')"
+    >
+      Découverts ({{ countOf('encountered') }})
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading" class="dex-list">
+    <p *ngIf="filteredPlayers.length === 0" class="dex-loading">
+      Aucun joueur dans cette catégorie.
+    </p>
+    <ng-container *ngFor="let player of filteredPlayers">
+      <!-- ÉTAT 1 : jamais rencontré -->
+      <div *ngIf="getStatus(player) === 'unknown'" class="dex-row dex-unknown">
+        <span class="dex-pos">[?]</span>
+        <span class="dex-name">Joueur inconnu</span>
+      </div>
+
+      <!-- ÉTATS 2 & 3 : rencontré (grisé) ou capturé (normal) -->
+      <div
+        *ngIf="getStatus(player) !== 'unknown'"
+        class="dex-row"
+        [ngClass]="{
+          'dex-encountered': getStatus(player) === 'encountered',
+          'dex-captured': getStatus(player) === 'captured',
+        }"
+      >
+        <span class="dex-pos">[{{ player.position }}]</span>
+        <span class="dex-name">{{ player.name }}</span>
+        <span class="dex-meta">{{ player.club }} · {{ player.nationality }}</span>
+        <span class="dex-stars">
+          <span
+            *ngFor="let star of player.prestige | stars"
+            [ngClass]="{
+              'star-full': star === '★',
+              'star-half': star === '½',
+              'star-empty': star === '☆',
+            }"
+            >{{ star }}</span
+          >
+        </span>
+        <span class="dex-stats">
+          <span class="t-att"
+            >🎯 {{ player.att }}
+            <span
+              class="dex-bonus"
+              [class.zero]="getUpgrade(player).att === 0"
+              >(+{{ getUpgrade(player).att }})</span
+            ></span
+          >
+          <span class="t-mid"
+            >⚙️ {{ player.mid }}
+            <span
+              class="dex-bonus"
+              [class.zero]="getUpgrade(player).mid === 0"
+              >(+{{ getUpgrade(player).mid }})</span
+            ></span
+          >
+          <span class="t-def"
+            >🛡️ {{ player.def }}
+            <span
+              class="dex-bonus"
+              [class.zero]="getUpgrade(player).def === 0"
+              >(+{{ getUpgrade(player).def }})</span
+            ></span
+          >
+        </span>
+      </div>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<div class="home-container">
+  <!-- En-tête du jeu -->
+  <header class="home-header">
+    <div class="game-logo">⚡ ROGUE FOOT MANAGER</div>
+    <p class="game-subtitle">
+      Bâtissez votre onze, survivez aux matchs éliminatoires et remportez le
+      graal.
+    </p>
+  </header>
+
+  <!-- Grille des runs disponibles -->
+  <section class="championships-section">
+    <h2>🏆 Sélectionnez votre compétition</h2>
+
+    <div class="championship-grid">
+      <div
+        *ngFor="let champ of championships"
+        class="championship-card"
+        [ngClass]="{
+          active: isUnlocked(champ),
+          locked: !isUnlocked(champ),
+        }"
+        (click)="startRun(champ)"
+      >
+        <div class="card-badge" *ngIf="isWon(champ)">🏆 Remporté</div>
+        <div class="card-badge badge-available" *ngIf="isUnlocked(champ) && !isWon(champ)">
+          Disponible
+        </div>
+        <div class="card-badge badge-locked" *ngIf="!isUnlocked(champ)">
+          🔒 Verrouillé
+        </div>
+
+        <div class="championship-icon">{{ champ.icon }}</div>
+        <h3 class="championship-title">{{ champ.displayName }}</h3>
+        <p class="championship-desc">{{ champ.description }}</p>
+
+        <div class="championship-meta">
+          <div class="meta-item">
+            <span>{{ isUnlocked(champ) ? 'Prestige initial :' : 'Prestige requis :' }}</span>
+            <span class="stars-display">
+              <span
+                *ngFor="let star of champ.prestige | stars"
+                [ngClass]="{
+                  's-full': star === '★',
+                  's-half': star === '½',
+                  's-empty': star === '☆',
+                }"
+                >{{ star }}</span
+              >
+            </span>
+          </div>
+          <div class="meta-item" *ngIf="isUnlocked(champ)">
+            <span>Difficulté :</span>
+            <span class="text-green">{{ champ.difficulty }}</span>
+          </div>
+          <div class="meta-item" *ngIf="!isUnlocked(champ)">
+            <span>Condition :</span>
+            <span>{{ unlockCondition(champ) }}</span>
+          </div>
+        </div>
+
+        <button class="btn-play" *ngIf="isUnlocked(champ)">Démarrer la Run</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pied de page discret -->
+  <footer class="home-footer">
+    <p>Rogue Foot Manager v1.0.0 — Propulsé par Angular & Supabase</p>
+  </footer>
+</div>

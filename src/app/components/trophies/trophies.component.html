@@ -1,0 +1,30 @@
+<div class="trophy-container">
+  <header class="trophy-header">
+    <button class="trophy-back" (click)="goHome()">← Retour</button>
+    <h1>🏆 Mes trophées</h1>
+    <div class="trophy-counter">Total : {{ totalTitles }} titre(s)</div>
+  </header>
+
+  <p *ngIf="totalTitles === 0" class="trophy-empty">
+    Aucun trophée pour l'instant — remportez un championnat pour garnir votre
+    vitrine !
+  </p>
+
+  <div class="trophy-grid">
+    <div
+      *ngFor="let champ of championships"
+      class="trophy-card"
+      [class.won]="count(champ) > 0"
+    >
+      <div class="trophy-icon">{{ count(champ) > 0 ? '🏆' : '🔒' }}</div>
+      <div class="trophy-name">{{ champ.displayName }}</div>
+
+      <div class="trophy-count" *ngIf="count(champ) > 0">
+        {{ count(champ) }} titre{{ count(champ) > 1 ? 's' : '' }}
+      </div>
+      <div class="trophy-count muted" *ngIf="count(champ) === 0">
+        Non remporté
+      </div>
+    </div>
+  </div>
+</div>

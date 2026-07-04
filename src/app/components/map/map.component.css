@@ -1,0 +1,739 @@
+/* ==========================================================================
+   1. LAYOUT PRINCIPAL (CONTENEUR GLOBAL)
+   ========================================================================== */
+.game-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #0d1117;
+  color: #f0f6fc;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   2. SIDEBAR : TABLEAU DE BORD & EFFECTIF
+   ========================================================================== */
+.sidebar {
+  width: 320px;
+  background-color: #161b22;
+  border-right: 2px solid #21262d;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.team-card {
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.team-card h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.3em;
+  color: #58a6ff;
+  text-align: center;
+}
+
+.team-card hr {
+  border: 0;
+  height: 1px;
+  background: #21262d;
+  margin-bottom: 12px;
+}
+
+.team-stats-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.global-stat {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+/* Couleurs utilitaires pour les caractéristiques */
+.text-cyan { color: #00ffcc; }
+.text-red { color: #ff4757; }
+.text-yellow { color: #eccc68; }
+.text-blue { color: #70a1ff; }
+
+/* Liste du Onze de départ */
+.squad-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.squad-container h3 {
+  margin: 0 0 12px 0;
+  font-size: 1.1em;
+  color: #8b949e;
+  border-bottom: 1px solid #21262d;
+  padding-bottom: 6px;
+}
+
+.squad-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 5px;
+}
+
+/* Cartes Joueurs & Rarity Throttling */
+.player-card {
+  position: relative;
+  background-color: #21262d;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: help;
+  border-left: 4px solid #ffca28; /* Liseré doré */
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.player-card:hover {
+  background-color: #30363d;
+  transform: translateX(4px);
+}
+
+.player-info {
+  display: flex;
+  justify-content: space-between; /* Aligne le nom à gauche et les étoiles à droite */
+  align-items: center;
+  font-size: 0.9em;
+  font-weight: 500;
+  width: 100%;
+}
+
+.player-main-line {
+  display: flex;
+  gap: 8px;
+}
+
+.player-pos {
+  font-weight: bold;
+  color: #8b949e;
+}
+
+/* Couleurs des raretés de cartes */
+.player-card.common { border-left-color: #8b949e; }
+.player-card.rare { border-left-color: #1f85de; background: linear-gradient(90deg, #161b22 0%, #0f2b46 100%); }
+.player-card.epic { border-left-color: #8957e5; background: linear-gradient(90deg, #161b22 0%, #261545 100%); }
+.player-card.legend { border-left-color: #d29922; background: linear-gradient(90deg, #161b22 0%, #3d2b08 100%); animation: pulse-gold 2s infinite alternate; }
+
+@keyframes pulse-gold {
+  0% { box-shadow: inset 0 0 5px rgba(210, 153, 34, 0.2); }
+  100% { box-shadow: inset 0 0 15px rgba(210, 153, 34, 0.4); }
+}
+
+/* Stats du joueur : panneau qui se déroule DANS la carte au survol
+   (reste à l'intérieur du conteneur scrollable, donc jamais rogné). */
+.player-tooltip {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
+}
+
+.player-card:hover .player-tooltip {
+  max-height: 80px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.tooltip-meta {
+  font-size: 0.75em;
+  color: #8b949e;
+  padding-top: 8px;
+  border-top: 1px solid #30363d;
+}
+
+.tooltip-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.78em;
+  font-weight: 600;
+}
+
+.tooltip-stats .t-att { color: #ff4757; }
+.tooltip-stats .t-mid { color: #eccc68; }
+.tooltip-stats .t-def { color: #70a1ff; }
+
+/* ==========================================================================
+   3. ZONE CENTRALE : GRAPHE DE LA MAP ROGUE-LIKE
+   ========================================================================== */
+.map-area {
+  flex: 1;
+  position: relative;
+  display: flex;
+  overflow: hidden; /* le scroll est délégué à .map-scroll */
+  background: radial-gradient(circle, #101520 0%, #070a0f 100%);
+}
+
+/* Zone scrollable : centre l'arbre quand il tient, défile sinon (sans rogner le haut) */
+.map-scroll {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  overflow: auto;
+  padding: 70px 40px 40px; /* marge haute pour ne pas passer sous le bandeau Salle */
+  box-sizing: border-box;
+}
+
+.debug-win-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  background-color: #6e40c9;
+  color: #fff;
+  border: 1px solid #8957e5;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.debug-win-btn:hover {
+  background-color: #8957e5;
+}
+
+.dungeon-progress {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 200, 255, 0.4);
+  color: #6fe3ff;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.grid-map {
+  margin: auto; /* centre l'arbre (H + V) tout en restant atteignable au scroll */
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* Écartement vertical entre les lignes */
+  align-items: center;
+}
+
+.map-row {
+  display: flex;
+  gap: 40px; /* Écartement horizontal entre les cases */
+  justify-content: center;
+}
+
+/* Style générique d'une case (Nœud) */
+.map-node {
+  position: relative;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background-color: #161b22;
+  border: 2px solid #30363d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: not-allowed;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.node-id {
+  font-size: 0.7em;
+  color: #8b949e;
+  position: absolute;
+  top: 6px;
+}
+
+.node-label {
+  font-size: 0.75em;
+  font-weight: bold;
+  text-align: center;
+  padding: 0 4px;
+  margin-top: 10px;
+}
+
+/* États dynamiques des cases de la carte */
+.map-node.selectable {
+  cursor: pointer;
+  border-color: #58a6ff;
+  box-shadow: 0 0 10px rgba(88, 166, 255, 0.2);
+}
+.map-node.selectable:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(88, 166, 255, 0.5);
+  background-color: #21262d;
+  z-index: 100; /* fait passer le nœud (et son encart) au-dessus des lignes suivantes */
+}
+
+.map-node.player-here {
+  border-color: #00ffcc !important;
+  background-color: #0c2d2a !important;
+  box-shadow: 0 0 20px rgba(0, 255, 204, 0.6);
+  transform: scale(1.05);
+}
+
+.map-node.visited {
+  border-color: #30363d;
+  background-color: #0d1117;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.map-node.locked {
+  opacity: 1;
+}
+
+/* Couleurs thématiques des icônes de cases */
+.map-node.match { color: #ff4757; }
+.map-node.train { color: #eccc68; }
+.map-node.transfer { color: #c792ea; }
+.map-node.boss { color: #ff3366; border-width: 3px; font-size: 1.1em; width: 90px; height: 90px; }
+
+/* ==========================================================================
+   4. INFO-BULLE : ESPIONNAGE DE L'ADVERSAIRE AU SURVOL
+   ========================================================================== */
+.match-tooltip {
+  position: absolute;
+  bottom: 115%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background-color: #111625;
+  border: 2px solid #ff3366;
+  border-radius: 10px;
+  padding: 12px;
+  width: 180px;
+  box-shadow: 0 10px 25px rgba(255, 51, 102, 0.25), 0 0 15px rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  text-align: left;
+  opacity: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.map-node:hover .match-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Nœuds des premiers étages : l'encart s'affiche SOUS le nœud
+   (au-dessus, il serait coupé par le haut de l'écran). */
+.map-row:nth-child(-n + 4) .match-tooltip {
+  bottom: auto;
+  top: 115%;
+  transform: translateX(-50%) translateY(-10px);
+}
+.map-row:nth-child(-n + 4) .map-node:hover .match-tooltip {
+  transform: translateX(-50%) translateY(0);
+}
+
+.tooltip-title { font-weight: bold; font-size: 0.95em; color: #fff; }
+.tooltip-divider { border: 0; height: 1px; background: #222; margin: 6px 0 8px 0; }
+.tooltip-stats-grid { display: flex; flex-direction: column; gap: 4px; }
+.t-stat { font-size: 0.85em; font-weight: 600; display: flex; justify-content: space-between; }
+.t-stat span { color: #fff; font-family: monospace; font-size: 1.1em; }
+
+.t-stat.att { color: #ff4757; }
+.t-stat.mid { color: #eccc68; }
+.t-stat.def { color: #70a1ff; }
+.t-stat.gk  { color: #2ed573; }
+.tooltip-footer { font-size: 0.75em; color: #777; margin-top: 8px; padding-top: 4px; border-top: 1px dashed #222; text-align: center; }
+
+/* ==========================================================================
+   5. FENÊTRE POP-UP (MODAL OVERLAY)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.event-modal-box {
+  background-color: #161b22;
+  border: 2px solid #30363d;
+  border-radius: 16px;
+  width: 500px;
+  padding: 25px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  text-align: center;
+  animation: modal-appear 0.25s ease-out;
+}
+
+@keyframes modal-appear {
+  from { opacity: 1; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header h2 { margin: 0 0 15px 0; font-size: 1.5em; color: #fff; }
+.modal-body { margin-bottom: 25px; color: #c9d1d9; font-size: 1em; line-height: 1.5; }
+
+.reward-preview { margin-top: 15px; padding: 10px; background: #21262d; border-radius: 6px; font-weight: bold; border-left: 4px solid #eccc68; }
+.reward-success { margin-top: 15px; padding: 10px; background: #0c2d2a; border-radius: 6px; color: #00ffcc; font-weight: bold; }
+
+/* ==========================================================================
+   6. INTERFACE DU MOTEUR DE MATCH (SCOREBOARD & MULTIPLEX)
+   ========================================================================== */
+.scoreboard-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #0f3460;
+  padding: 15px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1.1em;
+  margin-bottom: 20px;
+  border: 1px solid #5333ed;
+}
+
+.score-display {
+  font-size: 1.8em;
+  color: #00ffcc;
+  background: #0d1117;
+  padding: 5px 20px;
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.score-time { color: #ff3366; }
+.score-team { color: #fff; font-weight: bold; }
+
+.match-ticker {
+  background-color: #0d1117;
+  border-radius: 8px;
+  height: 180px;
+  overflow-y: auto;
+  padding: 15px;
+  text-align: left;
+  font-size: 0.9em;
+  border: 1px solid #21262d;
+}
+
+.ticker-line {
+  margin-bottom: 8px;
+  color: #8b949e;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #21262d;
+}
+
+.latest-log {
+  color: #00ffcc !important;
+  font-weight: bold;
+  animation: log-flash 0.4s ease-out;
+}
+
+@keyframes log-flash {
+  0% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   7. BOUTONS INTERACTIFS
+   ========================================================================== */
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.btn-action-execute {
+  background-color: #238636;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1em;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
+  transition: background-color 0.2s, transform 0.1s;
+}
+.btn-action-execute:hover { background-color: #2ea043; transform: translateY(-1px); }
+
+.btn-secondary {
+  background-color: #21262d;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  padding: 12px 24px;
+  font-size: 1em;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-secondary:hover { background-color: #30363d; color: #fff; }
+
+.btn-danger-reset {
+  background-color: #ff3366;
+  color: #fff;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1em;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(255, 51, 102, 0.4);
+  transition: all 0.2s ease;
+}
+.btn-danger-reset:hover {
+  background-color: #ff1a53;
+  transform: scale(1.03);
+  box-shadow: 0 0 25px rgba(255, 51, 102, 0.7);
+}
+
+/* Style des étoiles */
+.player-stars {
+  font-size: 0.95em;
+  letter-spacing: -1px; /* Rapproche un peu les étoiles pour un effet compact */
+}
+
+/* Couleur or pour les étoiles pleines */
+.star-full {
+  color: #ffca28; /* Superbe Jaune Or */
+  text-shadow: 0 0 4px rgba(255, 202, 40, 0.4);
+}
+
+/* Demi-étoile : une vraie étoile remplie or sur sa moitié gauche */
+.star-half {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  color: transparent; /* masque le caractère "½" tout en gardant la largeur */
+  vertical-align: middle;
+  overflow: hidden;
+}
+.star-half::before {
+  /* Base : étoile pleine grise */
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  color: #444c56;
+}
+.star-half::after {
+  /* Moitié gauche dorée, par-dessus la base grise */
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.5em;
+  overflow: hidden;
+  color: #ffca28;
+  text-shadow: 0 0 4px rgba(255, 202, 40, 0.4);
+}
+
+/* Étoiles vides grisées */
+.star-empty {
+  color: #444c56;
+}
+
+.unlock-message {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(63, 185, 80, 0.12);
+  border: 1px solid rgba(63, 185, 80, 0.4);
+  color: #3fb950;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   9. MODALE DE RÉCOMPENSE D'ÉTAGE (PROGRESSION)
+   ========================================================================== */
+.progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #161b22;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.progress-pos {
+  font-weight: bold;
+  color: #8b949e;
+  width: 46px;
+  flex-shrink: 0;
+}
+
+.progress-name {
+  font-weight: 600;
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-cap {
+  font-size: 0.72em;
+  font-weight: 700;
+  color: #3fb950;
+  width: 80px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.progress-cap.maxed {
+  color: #8b949e;
+}
+
+.progress-buttons {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.progress-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.progress-btn:disabled:hover {
+  border-color: #30363d;
+  color: #c9d1d9;
+  transform: none;
+}
+
+.progress-btn {
+  background-color: #21262d;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  font-weight: 600;
+  font-size: 0.8em;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s, border-color 0.15s;
+}
+.progress-btn:hover {
+  transform: translateY(-1px);
+}
+.progress-btn.att:hover { border-color: #ff4757; color: #ff4757; }
+.progress-btn.mid:hover { border-color: #eccc68; color: #eccc68; }
+.progress-btn.def:hover { border-color: #70a1ff; color: #70a1ff; }
+
+/* ==========================================================================
+   8. ÉVÉNEMENT TRANSFERT PREMIUM
+   ========================================================================== */
+.transfer-card {
+  background: linear-gradient(160deg, #1c1430 0%, #0d1117 100%);
+  border: 1px solid #c792ea;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 0 18px rgba(199, 146, 234, 0.25);
+}
+
+.transfer-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #fff;
+}
+
+.transfer-pos { color: #c792ea; }
+
+.transfer-meta {
+  font-size: 0.85em;
+  color: #8b949e;
+  margin-top: 4px;
+}
+
+.transfer-stars {
+  font-size: 1.1em;
+  letter-spacing: -1px;
+  margin: 8px 0;
+}
+
+.transfer-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+.transfer-stats .t-att { color: #ff4757; }
+.transfer-stats .t-mid { color: #eccc68; }
+.transfer-stats .t-def { color: #70a1ff; }
+
+.transfer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* Liste de remplacement */
+.replace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.replace-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.replace-item:hover {
+  background-color: #30363d;
+  border-color: #c792ea;
+  transform: translateX(3px);
+}
+
+.replace-stats {
+  margin-left: auto;
+  font-size: 0.85em;
+  color: #8b949e;
+  font-family: monospace;
+  white-space: nowrap;
+}

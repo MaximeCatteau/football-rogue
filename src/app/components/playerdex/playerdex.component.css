@@ -1,0 +1,204 @@
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, #101520 0%, #070a0f 100%);
+  color: #f0f6fc;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
+}
+
+.dex-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.dex-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dex-header h1 {
+  margin: 0;
+  font-size: 1.6em;
+  color: #58a6ff;
+  flex: 1;
+}
+
+.dex-back {
+  background-color: #21262d;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.dex-back:hover {
+  background-color: #30363d;
+  color: #fff;
+}
+
+.dex-counter {
+  font-weight: 600;
+  color: #6fe3ff;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 200, 255, 0.4);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.dex-loading {
+  color: #8b949e;
+}
+
+/* Filtres rapides */
+.dex-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dex-filter {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  color: #8b949e;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.dex-filter:hover {
+  background-color: #21262d;
+  color: #c9d1d9;
+}
+.dex-filter.active {
+  background-color: #1f6feb;
+  border-color: #1f6feb;
+  color: #fff;
+}
+
+.dex-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 6px;
+}
+
+.dex-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #161b22;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.dex-pos {
+  font-weight: bold;
+  color: #8b949e;
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.dex-name {
+  font-weight: 600;
+  width: 180px;
+  flex-shrink: 0;
+}
+
+.dex-meta {
+  flex: 1;
+  font-size: 0.85em;
+  color: #8b949e;
+}
+
+.dex-stars {
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+
+.dex-stats {
+  display: flex;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 0.85em;
+  flex-shrink: 0;
+}
+.dex-stats .t-att { color: #ff4757; }
+.dex-stats .t-mid { color: #eccc68; }
+.dex-stats .t-def { color: #70a1ff; }
+
+/* Bonus de progression */
+.dex-bonus {
+  color: #3fb950;
+  font-weight: 700;
+}
+.dex-bonus.zero {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+/* ÉTAT : jamais rencontré */
+.dex-unknown {
+  color: #6b7280;
+  font-style: italic;
+  border-style: dashed;
+}
+
+/* ÉTAT : rencontré mais pas capturé -> filtre grisé */
+.dex-encountered {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* ÉTAT : capturé -> affichage normal (liseré doré discret) */
+.dex-captured {
+  border-left: 3px solid #ffca28;
+}
+
+/* Étoiles (mêmes styles que les autres écrans) */
+.star-full {
+  color: #ffca28;
+}
+.star-half {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  color: transparent;
+  vertical-align: middle;
+  overflow: hidden;
+}
+.star-half::before {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  color: #444c56;
+}
+.star-half::after {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.5em;
+  overflow: hidden;
+  color: #ffca28;
+}
+.star-empty {
+  color: #444c56;
+}

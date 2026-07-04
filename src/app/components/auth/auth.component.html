@@ -1,0 +1,68 @@
+<div class="auth-container">
+  <div class="auth-box">
+    <div class="auth-logo">⚡ ROGUE FOOT MANAGER</div>
+
+    <div class="auth-tabs">
+      <button
+        class="auth-tab"
+        [class.active]="mode === 'login'"
+        (click)="setMode('login')"
+      >
+        Connexion
+      </button>
+      <button
+        class="auth-tab"
+        [class.active]="mode === 'signup'"
+        (click)="setMode('signup')"
+      >
+        Inscription
+      </button>
+    </div>
+
+    <form class="auth-form" (ngSubmit)="submit()">
+      <label class="auth-label">
+        Email
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          autocomplete="email"
+          placeholder="vous@exemple.com"
+        />
+      </label>
+
+      <label class="auth-label">
+        Mot de passe
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+        />
+      </label>
+
+      <label class="auth-label" *ngIf="mode === 'signup'">
+        Nom du club
+        <input
+          type="text"
+          name="clubName"
+          [(ngModel)]="clubName"
+          placeholder="Ex : FC Exemple"
+        />
+      </label>
+
+      <p class="auth-error" *ngIf="error">{{ error }}</p>
+
+      <button type="submit" class="auth-submit" [disabled]="busy">
+        {{
+          busy
+            ? 'Veuillez patienter…'
+            : mode === 'login'
+              ? 'Se connecter'
+              : 'Créer mon club'
+        }}
+      </button>
+    </form>
+  </div>
+</div>

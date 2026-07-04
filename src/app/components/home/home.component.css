@@ -1,0 +1,215 @@
+/* Container Principal en Plein Écran */
+.home-container {
+  min-height: 100vh;
+  background-color: #0d1117;
+  color: #c9d1d9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+/* Header & Logo */
+.home-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.game-logo {
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(45deg, #ffca28, #f44336);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0px 4px 20px rgba(255, 202, 40, 0.15);
+  margin-bottom: 10px;
+}
+
+.game-subtitle {
+  color: #8b949e;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Grille des Cartes */
+.championships-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.championships-section h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+  text-align: center;
+  color: #f0f6fc;
+}
+
+.championship-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+/* Style de base des Cartes */
+.championship-card {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 30px 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.championship-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.championship-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #f0f6fc;
+  margin: 0 0 12px 0;
+}
+
+.championship-desc {
+  color: #8b949e;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: auto; /* Pousse les éléments meta vers le bas */
+}
+
+/* Badges d'état */
+.card-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-available {
+  background-color: rgba(46, 160, 67, 0.15);
+  color: #3fb950;
+  border: 1px solid rgba(46, 160, 67, 0.4);
+}
+
+.badge-locked {
+  background-color: rgba(240, 246, 252, 0.05);
+  color: #8b949e;
+  border: 1px solid rgba(240, 246, 252, 0.1);
+}
+
+/* Infos Meta internes */
+.championship-meta {
+  border-top: 1px solid #21262d;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #8b949e;
+  margin-bottom: 8px;
+}
+
+.stars-display {
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.stars-display .s-full {
+  color: #ffca28; /* étoile pleine or */
+}
+
+.stars-display .s-empty {
+  color: #444c56; /* étoile vide grise */
+}
+
+/* Demi-étoile : une vraie étoile remplie or sur sa moitié gauche */
+.stars-display .s-half {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  color: transparent; /* masque un éventuel caractère "½" */
+  vertical-align: middle;
+  overflow: hidden;
+}
+.stars-display .s-half::before {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  color: #444c56; /* base : étoile pleine grise */
+}
+.stars-display .s-half::after {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.5em;
+  overflow: hidden;
+  color: #ffca28; /* moitié gauche dorée */
+}
+
+.text-green {
+  color: #3fb950;
+  font-weight: 600;
+}
+
+/* Boutons et États hover */
+.championship-card.active {
+  cursor: pointer;
+  border-color: #388bfd;
+}
+
+.championship-card.active:hover {
+  transform: translateY(-5px);
+  border-color: #58a6ff;
+  box-shadow: 0 8px 24px rgba(56, 139, 253, 0.15);
+}
+
+.btn-play {
+  margin-top: 20px;
+  background-color: #238636;
+  color: #ffffff;
+  border: 1px solid rgba(240, 246, 252, 0.1);
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+.championship-card.active:hover .btn-play {
+  background-color: #2ea043;
+}
+
+/* Style Carte Verrouillée */
+.championship-card.locked {
+  opacity: 0.6;
+  background-color: rgba(22, 27, 34, 0.5);
+}
+
+/* Footer */
+.home-footer {
+  text-align: center;
+  color: #484f58;
+  font-size: 0.8rem;
+  margin-top: 40px;
+}

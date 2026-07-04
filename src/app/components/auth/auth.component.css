@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, #101520 0%, #070a0f 100%);
+  color: #f0f6fc;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 380px;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.auth-logo {
+  text-align: center;
+  font-size: 1.4em;
+  font-weight: bold;
+  color: #58a6ff;
+  margin-bottom: 22px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  color: #8b949e;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.auth-tab.active {
+  background-color: #21262d;
+  color: #fff;
+  border-color: #58a6ff;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85em;
+  color: #8b949e;
+}
+
+.auth-label input {
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #f0f6fc;
+  font-size: 1em;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.auth-label input:focus {
+  border-color: #58a6ff;
+}
+
+.auth-error {
+  margin: 0;
+  color: #ff6b6b;
+  font-size: 0.85em;
+  background: rgba(255, 51, 102, 0.1);
+  border: 1px solid rgba(255, 51, 102, 0.3);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.auth-submit {
+  margin-top: 6px;
+  background-color: #238636;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.auth-submit:hover:not(:disabled) {
+  background-color: #2ea043;
+}
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

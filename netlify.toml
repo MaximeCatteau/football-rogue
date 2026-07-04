@@ -1,0 +1,14 @@
+# Déploiement Netlify (hébergement statique)
+[build]
+  command = "npm ci && npx ng build"
+  publish = "dist/football-rogue/browser"
+
+[build.environment]
+  # Version LTS de Node pour le build (évite Node 23 non-LTS)
+  NODE_VERSION = "20"
+
+# Fallback SPA : toutes les routes renvoient index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

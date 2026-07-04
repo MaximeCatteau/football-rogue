@@ -1,0 +1,244 @@
+<div class="draft-container">
+  <!-- PHASE 1 : LE CHOIX DE LA FORMATION -->
+  <div
+    *ngIf="draftService.selectedFormation === ''"
+    class="formation-view animate-fade-in"
+  >
+    <header class="draft-header">
+      <h2>📐 Choisissez votre dispositif tactique</h2>
+      <p class="draft-subtitle">
+        Cette formation déterminera l'ordre de sélection de vos 11 joueurs
+        titulaires.
+      </p>
+    </header>
+
+    <div class="formation-grid">
+      <!-- 4-4-2 -->
+      <div class="formation-card" (click)="onFormationSelected('4-4-2')">
+        <div class="formation-badge">Équilibré</div>
+        <div class="formation-name">4 - 4 - 2</div>
+        <p class="formation-desc">
+          Une structure classique et solide. Deux lignes de quatre très
+          compactes et deux attaquants axiaux.
+        </p>
+        <div class="formation-preview">
+          DEF • DEF • DEF • DEF <br />
+          MIL • MIL • MIL • MIL <br />
+          ATT • ATT
+        </div>
+      </div>
+
+      <!-- 4-3-3 -->
+      <div class="formation-card" (click)="onFormationSelected('4-3-3')">
+        <div class="formation-badge highlight">Offensif</div>
+        <div class="formation-name">4 - 3 - 3</div>
+        <p class="formation-desc">
+          Idéal pour confisquer le ballon au milieu et déborder sur les ailes
+          avec trois attaquants rapides.
+        </p>
+        <div class="formation-preview">
+          DEF • DEF • DEF • DEF <br />
+          MIL • MIL • MIL <br />
+          ATT • ATT • ATT
+        </div>
+      </div>
+
+      <!-- 4-5-1 -->
+      <div class="formation-card">
+        <div class="formation-badge locked">🔒 Niveau Régional insuffisant</div>
+        <div class="formation-name disabled">4 - 5 - 1</div>
+        <p class="formation-desc disabled">
+          Une formation ultra-défensive pour verrouiller l'axe. (Déblocable au
+          niveau Ligue 2).
+        </p>
+        <div class="formation-preview disabled">
+          DEF • DEF • DEF • DEF <br />
+          MIL • MIL • MIL • MIL • MIL <br />
+          ATT
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1.5 : CHOIX DU CAPITAINE (débloqué si au moins un joueur capturé) -->
+  <div
+    *ngIf="draftService.currentScreen === 'CAPTAIN'"
+    class="cards-view animate-fade-in"
+  >
+    <header class="draft-header">
+      <h2>🎖️ Nommez votre capitaine</h2>
+      <p class="draft-subtitle">
+        Alignez l'un de vos joueurs capturés. Il occupera un poste de son secteur
+        ; vous drafterez ensuite les 10 autres titulaires.
+      </p>
+    </header>
+
+    <div class="loader-container" *ngIf="draftService.isLoadingCaptain">
+      <div class="spinner"></div>
+      <p>Chargement de vos joueurs capturés...</p>
+    </div>
+
+    <div class="cards-selection-zone" *ngIf="!draftService.isLoadingCaptain">
+      <div class="captain-actions">
+        <button class="btn-secondary" (click)="onSkipCaptain()">
+          Jouer sans capitaine
+        </button>
+      </div>
+
+      <p
+        *ngIf="draftService.captainOptions.length === 0"
+        class="current-position-alert"
+      >
+        Aucun joueur capturé disponible.
+      </p>
+
+      <div class="cards-grid">
+        <div
+          *ngFor="let player of draftService.captainOptions"
+          class="fut-card"
+          [ngClass]="player.position"
+          (click)="onCaptainSelected(player)"
+        >
+          <div class="card-top">
+            <span class="card-pos">{{ player.position }}</span>
+            <div class="card-stars">
+              <span
+                *ngFor="let star of player.prestige | stars"
+                [ngClass]="{ 's-full': star === '★', 's-half': star === '½' }"
+              >
+                {{ star }}
+              </span>
+            </div>
+          </div>
+
+          <div class="card-identity">
+            <h3 class="player-name">{{ player.name }}</h3>
+            <div class="player-meta">
+              {{ player.club }} • {{ player.nationality }}
+            </div>
+          </div>
+
+          <hr class="card-divider" />
+
+          <div class="card-stats">
+            <div class="stat-row att">
+              <span>🎯 ATTAQUE</span><strong>{{ player.att }}</strong>
+            </div>
+            <div class="stat-row mid">
+              <span>⚙️ MILIEU</span><strong>{{ player.mid }}</strong>
+            </div>
+            <div class="stat-row def">
+              <span>🛡️ DÉFENSE</span><strong>{{ player.def }}</strong>
+            </div>
+          </div>
+
+          <div class="card-footer-tap">🎖️ Nommer capitaine</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 : LE TIRAGE DES CARTES DE JOUEURS -->
+  <div *ngIf="showDebug">
+    <button class="btn-primary" (click)="onAutoDraft()">
+      Auto draft
+    </button>
+  </div>
+  <div
+    *ngIf="draftService.currentScreen === 'CARDS'"
+    class="cards-view animate-fade-in"
+  >
+    <!-- Barre de Progression (Séquenceur de Draft) -->
+    <header class="draft-progress-header">
+      <div class="progress-title">
+        Composition de l'effectif :
+        <span
+          >{{ draftService.draftStep }} /
+          {{ draftService.positionsOrder.length }}</span
+        >
+      </div>
+      <div class="progress-steps">
+        <div
+          *ngFor="let pos of draftService.positionsOrder; let i = index"
+          class="step-dot"
+          [ngClass]="{
+            completed: i < draftService.draftStep,
+            current: i === draftService.draftStep,
+            G: pos === 'G',
+            DEF: pos === 'DEF',
+            MIL: pos === 'MIL',
+            ATT: pos === 'ATT',
+          }"
+        >
+          {{ pos }}
+        </div>
+      </div>
+    </header>
+
+    <!-- Zone de Chargement Supabase -->
+    <div class="loader-container" *ngIf="draftService.isLoadingCards">
+      <div class="spinner"></div>
+      <p>Superviseurs en cours d'analyse sur les terrains régionaux...</p>
+    </div>
+
+    <!-- Affichage des 3 Cartes Étoilées -->
+    <div class="cards-selection-zone" *ngIf="!draftService.isLoadingCards">
+      <div class="current-position-alert">
+        Sélectionnez votre joueur au poste de :
+        <strong>{{
+          draftService.positionsOrder[draftService.draftStep]
+        }}</strong>
+      </div>
+
+      <div class="cards-grid">
+        <div
+          *ngFor="let player of draftService.currentOptions"
+          class="fut-card"
+          [ngClass]="player.position"
+          (click)="onPlayerSelected(player)"
+        >
+          <!-- Badge Position & Prestige étoiles -->
+          <div class="card-top">
+            <span class="card-pos">{{ player.position }}</span>
+            <div class="card-stars">
+              <span
+                *ngFor="let star of player.prestige | stars"
+                [ngClass]="{ 's-full': star === '★', 's-half': star === '½' }"
+              >
+                {{ star }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Identité du Joueur -->
+          <div class="card-identity">
+            <h3 class="player-name">{{ player.name }}</h3>
+            <div class="player-meta">
+              {{ player.club }} • {{ player.nationality }}
+            </div>
+          </div>
+
+          <hr class="card-divider" />
+
+          <!-- Statistiques Majeures -->
+          <div class="card-stats">
+            <div class="stat-row att">
+              <span>🎯 ATTAQUE</span>
+              <strong>{{ player.att }}</strong>
+            </div>
+            <div class="stat-row mid">
+              <span>⚙️ MILIEU</span>
+              <strong>{{ player.mid }}</strong>
+            </div>
+            <div class="stat-row def">
+              <span>🛡️ DÉFENSE</span>
+              <strong>{{ player.def }}</strong>
+            </div>
+          </div>
+
+          <div class="card-footer-tap">Recruter le joueur</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,306 @@
+.draft-container {
+  min-height: 100vh;
+  background-color: #0d1117;
+  color: #c9d1d9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+/* En-têtes */
+.draft-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.draft-header h2 {
+  font-size: 2rem;
+  color: #f0f6fc;
+  margin-bottom: 8px;
+}
+
+.draft-subtitle {
+  color: #8b949e;
+  font-size: 1rem;
+}
+
+/* Grille Tactique (Phase 1) */
+.formation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.formation-card {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.formation-card:not(.disabled):hover {
+  transform: translateY(-4px);
+  border-color: #ffca28;
+}
+
+.formation-name {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #f0f6fc;
+  margin: 16px 0 8px 0;
+}
+
+.formation-desc {
+  font-size: 0.9rem;
+  color: #8b949e;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.formation-preview {
+  background-color: #0d1117;
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #ffca28;
+  letter-spacing: 1px;
+}
+
+.formation-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background-color: #21262d;
+  color: #8b949e;
+}
+.formation-badge.highlight {
+  background-color: rgba(244, 67, 54, 0.15);
+  color: #f44336;
+  border: 1px solid rgba(244, 67, 54, 0.3);
+}
+.formation-badge.locked {
+  background-color: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+}
+
+.disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Barre de progression des Choix (Phase 2) */
+.draft-progress-header {
+  max-width: 900px;
+  margin: 0 auto 30px auto;
+  background: #161b22;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+}
+
+.progress-title {
+  font-size: 1rem;
+  color: #8b949e;
+  margin-bottom: 12px;
+}
+.progress-title span { color: #f0f6fc; font-weight: bold; }
+
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.step-dot {
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border-radius: 4px;
+  background-color: #21262d;
+  color: #484f58;
+  border: 1px solid transparent;
+}
+.step-dot.completed { background-color: #238636; color: white; }
+.step-dot.current {
+  background-color: #ffca28;
+  color: #0d1117;
+  box-shadow: 0 0 10px rgba(255, 202, 40, 0.4);
+  animation: pulse 1.5s infinite;
+}
+
+/* Zone d'alerte de poste */
+.current-position-alert {
+  text-align: center;
+  font-size: 1.2rem;
+  margin-bottom: 24px;
+  color: #c9d1d9;
+}
+.current-position-alert strong {
+  color: #ffca28;
+  background: rgba(255, 202, 40, 0.1);
+  padding: 2px 10px;
+  border-radius: 4px;
+}
+
+/* Les fameuses CARTES FUT */
+.cards-selection-zone {
+  max-width: 950px;
+  margin: 0 auto;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.fut-card {
+  background: linear-gradient(135deg, #1f242c 0%, #161b22 100%);
+  border: 2px solid #30363d;
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.fut-card:hover {
+  transform: scale(1.04);
+  border-color: #ffca28;
+  box-shadow: 0 12px 24px rgba(255, 202, 40, 0.15);
+}
+
+/* Liserés de couleur thématiques selon le poste */
+.fut-card.G { border-left: 5px solid #9e9e9e; }
+.fut-card.DEF { border-left: 5px solid #2196f3; }
+.fut-card.MIL { border-left: 5px solid #ffeb3b; }
+.fut-card.ATT { border-left: 5px solid #f44336; }
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card-pos {
+  background-color: #21262d;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.card-stars { color: #ffca28; font-size: 0.85rem; letter-spacing: -1px; }
+
+/* Demi-étoile : une vraie étoile remplie or sur sa moitié gauche */
+.s-half {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  color: transparent; /* masque le caractère "½" tout en gardant la largeur */
+  vertical-align: middle;
+  overflow: hidden;
+}
+.s-half::before {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  color: #444c56; /* base : étoile pleine grise */
+}
+.s-half::after {
+  content: '★';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.5em;
+  overflow: hidden;
+  color: #ffca28; /* moitié gauche dorée */
+}
+
+.card-identity { text-align: center; margin-bottom: 14px; }
+.player-name { font-size: 1.25rem; font-weight: 700; color: #f0f6fc; margin: 0 0 4px 0; }
+.player-meta { font-size: 0.8rem; color: #8b949e; }
+
+.card-divider { border: 0; border-top: 1px solid #21262d; margin: 12px 0; }
+
+/* Stats internes */
+.card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  background-color: rgba(0,0,0,0.15);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.stat-row strong { font-size: 0.9rem; }
+
+.stat-row.att strong { color: #ff7b72; }
+.stat-row.mid strong { color: #d4bbff; }
+.stat-row.def strong { color: #79c0ff; }
+
+.card-footer-tap {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #8b949e;
+  border-top: 1px solid #21262d;
+  padding-top: 10px;
+}
+.fut-card:hover .card-footer-tap { color: #ffca28; }
+
+/* Loader & Animations */
+.loader-container { text-align: center; padding: 60px 0; }
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 252, 40, 0.1);
+  border-top-color: #ffca28;
+  border-radius: 50%;
+  margin: 0 auto 16px auto;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+/* Étape capitaine */
+.captain-actions {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.btn-secondary {
+  background-color: #21262d;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-secondary:hover {
+  background-color: #30363d;
+  color: #fff;
+}
